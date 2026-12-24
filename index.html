@@ -47,9 +47,37 @@ body.playing,body.playing *{cursor:none!important}
 #celebration{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
 .confetti{position:absolute;left:50%;top:50%;width:8px;height:13px;border-radius:2px;background:var(--color);opacity:0;transform:rotate(var(--spin));animation:confettiPop 1.5s cubic-bezier(.13,.72,.28,1) var(--delay) both}
 @keyframes confettiPop{0%{opacity:0;translate:0 10px;scale:.4}12%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);scale:.8;rotate:var(--spin)}}
+#scene{z-index:0}
+.hud,.bottom,.notice,.cross,#goalbar,#compass,#marker,#boneMarker,#pickupProgress{z-index:3}
+.overlay{z-index:10}
+.hud .card{backdrop-filter:blur(10px);background:linear-gradient(135deg,#192820ed,#202a22dd);border-color:#dac07a66;box-shadow:0 8px 28px #08100b55,0 1px 0 #fff2d11c inset}
+.brand{font-size:clamp(17px,2vw,23px);letter-spacing:.5px}
+.missionLine{margin-top:5px;max-width:min(42vw,360px);color:#f3ddb3;font-size:11px;letter-spacing:.25px}
+.stats .cardValue{font-variant-numeric:tabular-nums}
+.radarPanel{position:fixed;z-index:3;top:106px;left:12px;width:154px;padding:9px 10px 8px;background:linear-gradient(145deg,#17251fe8,#26352be0);border:1px solid #c2ac745c;border-radius:14px;box-shadow:0 10px 32px #07100a55,0 1px 0 #fff3d51a inset;pointer-events:none}
+.radarHeader{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;color:#f6dfaa;font-size:10px;font-weight:850;letter-spacing:1.8px}
+.radarHeader small{font-size:9px;letter-spacing:1px;color:#b5c4a3}
+#radar{position:static;inset:auto;display:block;width:128px;height:128px;margin:auto;border-radius:50%;border:1px solid #e4cf9d75;background:#15231c;box-shadow:0 0 24px #9abb5a20}
+.radarLegend{display:flex;justify-content:center;gap:8px;margin-top:7px;color:#d9d7c6;font-size:9px;white-space:nowrap}
+.radarLegend span{display:flex;align-items:center;gap:3px}.radarDot{width:6px;height:6px;border-radius:50%;display:inline-block}.radarDot.player{background:#fff1c8}.radarDot.bone{background:#ffcf70}.radarDot.market{background:#91d8a0}
+.missionLine{font-variant-numeric:tabular-nums}
+.titleScreen .introLead{grid-column:1;grid-row:4;margin:10px 0 2px;font-size:clamp(14px,2vw,18px)}
+.titleScreen .introFacts{grid-column:1;grid-row:5;margin:8px 0 4px}
+.titleScreen .menuActions{grid-row:6;margin-top:14px}
+.titleScreen .controlDetails{grid-row:7}
+.introFact{background:linear-gradient(135deg,#f6d78b12,#8bc28b0d);border-color:#ebd19738}
+.startButton{position:relative;overflow:hidden}
+.startButton:after{content:"";position:absolute;top:-40%;left:-55%;width:34%;height:180%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#fff8d56b,transparent);transition:left .55s ease}
+.startButton:hover:after{left:125%}
+.notice{box-shadow:0 9px 28px #0005;backdrop-filter:blur(10px)}
+.radarPanel,.hud .card{transition:filter .2s ease,transform .2s ease}
+.radarPanel:hover,.hud .card:hover{filter:brightness(1.08)}
+@media(max-width:760px){.radarPanel{top:90px;left:8px;width:110px;padding:6px 7px}.radarHeader{font-size:8px;letter-spacing:1.2px;margin-bottom:4px}.radarHeader small,.radarLegend{display:none}#radar{width:94px;height:94px}.missionLine{max-width:52vw;font-size:10px}.stats{gap:7px}.stats small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <canvas id="scene" aria-label="Vale 3D em primeira pessoa"></canvas>
-<div class="hud"><div class="card"><div class="brand">✦ Fóssil &amp; Fortuna 3D</div><div class="sub" id="area">Vale dos Gigantes</div></div><div class="card stats"><div><small>Dinheiro</small><b id="cash">$ 0</b></div><div><small>Mochila</small><b id="bag">0 / 20</b></div><div><small id="levelLabel">Nível 1</small><b id="goal">$ 0 / 500</b></div></div></div><div id="goalbar" aria-label="Progresso da meta"><div id="goalFill"></div></div>
+<div class="hud"><div class="card"><div class="brand">✦ Fóssil &amp; Fortuna 3D</div><div class="sub" id="area">Vale dos Gigantes</div><div class="missionLine" id="mission" aria-live="polite">Venda fósseis para liberar a próxima área.</div></div><div class="card stats"><div><small>Saldo</small><b id="cash">$ 0</b></div><div><small>Mochila</small><b id="bag">0 / 20</b></div><div><small id="levelLabel">Nível 1</small><b id="goal">$ 0 / 500</b></div></div></div><div id="goalbar" aria-label="Progresso da meta"><div id="goalFill"></div></div>
+<div class="radarPanel" id="radarPanel" aria-label="Mapa da área"><div class="radarHeader"><span>EXPLORAÇÃO</span><small>N ↑</small></div><canvas id="radar" width="160" height="160" aria-label="Mapa com você, fósseis e mercado"></canvas><div class="radarLegend"><span><i class="radarDot player"></i>Você</span><span><i class="radarDot bone"></i>Fósseis</span><span><i class="radarDot market"></i>Mercado</span></div></div>
 <div class="cross" aria-hidden="true"></div><div id="pickupProgress" hidden><div id="pickupFill"></div></div><div id="boneMarker"></div><div id="compass" style="position:fixed;top:76px;left:50%;transform:translateX(-50%);background:#203b2ce8;border-radius:8px;padding:4px 9px;font-size:12px;color:#e5ffd9;pointer-events:none;white-space:nowrap"></div><div id="marker" style="position:fixed;pointer-events:none;transform:translate(-50%,-50%);background:#203b2ce8;border:1px solid #a9d4ad;border-radius:8px;padding:4px 9px;font-size:12px;color:#e5ffd9;display:none"></div><div class="notice" id="notice"></div>
 <div class="bottom"><div class="card help desktop"><b>WASD</b> andar · <b>Mova o mouse</b> para olhar<br><span class="sub">Roda do mouse gira sem limite · F escavar · V vender · Espaço pular</span></div>
 <div class="pad" id="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
@@ -59,7 +87,8 @@ body.playing,body.playing *{cursor:none!important}
   <div class="introIcon" aria-hidden="true">✦ &nbsp; 🦴 &nbsp; ✦</div>
   <h1 class="introTitle" id="title">Fóssil &amp; Fortuna 3D</h1>
   <div class="titleTagline">EXPLORAR &nbsp; · &nbsp; ESCAVAR &nbsp; · &nbsp; DESCOBRIR</div>
-  <p id="intro" hidden></p>
+  <div class="introFacts"><span class="introFact">🦴 Até 40 fósseis</span><span class="introFact">🌄 6 áreas únicas</span><span class="introFact">🎒 Mochila de 20</span></div>
+  <p class="introLead" id="intro">Entre no Vale dos Gigantes, encontre fósseis raros e faça fortuna com o vendedor.</p>
   <div class="menuActions"><button id="begin" class="gold startButton">Jogar</button><button id="controlsButton" class="menuSecondary">Controles</button></div>
   <div id="controlDetails" class="controlDetails" hidden>WASD para andar · Mova o mouse para olhar livremente · No celular, arraste a tela para olhar · F para escavar · V para vender · Espaço para pular</div>
 </div></div>
@@ -78,6 +107,7 @@ const sand=[.75,.59,.36],stone=[.43,.43,.36],bone=[.97,.87,.64],wood=[.40,.24,.1
 let staticVerts=[],rocks=[],fossils=[],player,keys={},yaw=0,pitch=0,cash=0,bag=0,active=false,ended=false,last=0,msgUntil=0,frame=0;
 let renderScale=1.18,fpsFrames=0,fpsTime=0;
 const BAG_CAPACITY=20, FOSSIL_LIMIT=40;
+const radarCtx=$('radar').getContext('2d');let radarLast=0;
 let spawnTimer=0;
 let jumpHeight=0,jumpVelocity=0,level=1,levelEarned=0,pickup=null;
 const areas=[
@@ -203,7 +233,26 @@ let cashBag=0;
 function sell(){if(!active||pickup)return;if(Math.hypot(player.x-market.x,player.z-market.z)>4){message('Vá até o vendedor na barraca verde.');return}if(!bag){message('Vendedor: Olá! Traga fósseis para vender.');return}let total=cashBag;cash+=total;levelEarned+=total;bag=0;cashBag=0;message('Vendedor: Obrigado! + $ '+total);updateHUD();if(levelEarned>=goal())end()}
 function end(){active=false;ended=true;document.exitPointerLock?.();document.body.classList.remove('playing');celebrate();document.body.classList.add('menuOpen');$('overlay').hidden=false;$('title').textContent='Nível '+level+' concluído!';$('intro').textContent='Você vendeu $ '+levelEarned+'. Próxima área: '+areas[level%areas.length].name+'. Os fósseis valerão mais e a meta aumentará.';$('begin').textContent='Próxima área'}
 function celebrate(){let host=$('celebration'),colors=['#ffe292','#eeb854','#97c58c','#f2eee0','#e98664'];host.replaceChildren();for(let i=0;i<34;i++){let p=document.createElement('i'),a=Math.random()*Math.PI*2,d=120+Math.random()*Math.min(innerWidth,innerHeight)*.38;p.className='confetti';p.style.setProperty('--color',colors[i%colors.length]);p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');p.style.setProperty('--spin',(Math.random()*720-360)+'deg');p.style.setProperty('--delay',(Math.random()*.18)+'s');host.appendChild(p)}setTimeout(()=>host.replaceChildren(),2100)}
-function updateHUD(){$('cash').textContent='$ '+cash;$('bag').textContent=bag+' / '+BAG_CAPACITY;$('area').textContent='ÁREA '+level+' · '+area().name;$('levelLabel').textContent='Nível '+level;$('goal').textContent='$ '+levelEarned.toLocaleString('pt-BR')+' / '+goal().toLocaleString('pt-BR');$('goalFill').style.width=Math.min(100,levelEarned/goal()*100)+'%'}
+function drawRadar(){
+  if(!radarCtx||!player)return;
+  const c=$('radar'),ctx=radarCtx,w=c.width,h=c.height,cx=w/2,cy=h/2,r=Math.min(w,h)*.46,scale=(r-5)/26;
+  ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
+  let bg=ctx.createRadialGradient(cx,cy,2,cx,cy,r);bg.addColorStop(0,'#33483b');bg.addColorStop(1,'#14221c');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#d7dbb52c';ctx.lineWidth=1;
+  for(const t of [.34,.67,1]){ctx.beginPath();ctx.arc(cx,cy,r*t,0,Math.PI*2);ctx.stroke()}
+  ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.stroke();
+  for(const f of fossils){if(f.taken)continue;let dx=(f.x-player.x)*scale,dz=(f.z-player.z)*scale;if(dx*dx+dz*dz>r*r)continue;let pulse=.72+.28*Math.sin(frame*.004+f.x+f.z);ctx.globalAlpha=pulse;ctx.fillStyle='#ffd070';ctx.shadowColor='#ffd070';ctx.shadowBlur=5;ctx.beginPath();ctx.arc(cx+dx,cy+dz,2.1,0,Math.PI*2);ctx.fill()}
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  let mx=cx+(market.x-player.x)*scale,mz=cy+(market.z-player.z)*scale;if(Math.hypot(mx-cx,mz-cy)<r-2){ctx.save();ctx.translate(mx,mz);ctx.rotate(Math.PI/4);ctx.fillStyle='#8ee1a2';ctx.shadowColor='#8ee1a2';ctx.shadowBlur=8;ctx.fillRect(-4,-4,8,8);ctx.restore()}
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(yaw);ctx.fillStyle='#fff2c8';ctx.shadowColor='#fff1bd';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,2.5);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.restore();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='#d9ca927d';ctx.lineWidth=2;ctx.stroke();
+}
+function updateHUD(){
+  $('cash').textContent='$ '+cash;$('bag').textContent=bag+' / '+BAG_CAPACITY;$('area').textContent='ÁREA '+level+' · '+area().name;$('levelLabel').textContent='Nível '+level;$('goal').textContent='$ '+levelEarned.toLocaleString('pt-BR')+' / '+goal().toLocaleString('pt-BR');$('goalFill').style.width=Math.min(100,levelEarned/goal()*100)+'%';
+  let left=Math.max(0,goal()-levelEarned),next=areas[level%areas.length].name;
+  $('mission').textContent=bag>=BAG_CAPACITY?'Mochila cheia · venda no mercado':left===0?'Meta concluída · nova área liberada':`Faltam $ ${left.toLocaleString('pt-BR')} para abrir ${next}`;
+  let now=performance.now();if(now-radarLast>140){drawRadar();radarLast=now}
+}
 function free(x,z){return Math.abs(x)<26&&Math.abs(z)<26&&!rocks.some(r=>Math.hypot(x-r.x,z-r.z)<r.r+.22)&&!(Math.abs(x)<2.5&&Math.abs(z+19)<1.6)}
 function rockTop(r,x,z){let d=Math.hypot(x-r.x,z-r.z)/(r.r+.22);return d>=1?0:r.r*1.23*Math.sqrt(1-d*d)}
 function floorAt(x,z){return rocks.reduce((h,r)=>Math.max(h,rockTop(r,x,z)),0)}
